@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="sr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AllOps Radar</title>
+<meta name="description" content="Satni presek DevOps · SecOps · Platform · SRE · MLOps sveta">
+<style>
+  :root {
+    --bg: #0b0e14; --bg2: #121725; --card: #161c2b; --card-h: #1c2436;
+    --fg: #e6e9ef; --mut: #8b93a7; --line: #232b3d; --accent: #6366f1;
+  }
+  html[data-theme="light"] {
+    --bg: #f6f7fb; --bg2: #fff; --card: #fff; --card-h: #f0f2f8;
+    --fg: #1a1f2e; --mut: #5b6478; --line: #e3e7f0; --accent: #6366f1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line); padding: 14px 20px;
+  }
+  .bar { max-width: 1200px; margin: 0 auto; display: flex; align-items: center;
+         gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand h1 { font-size: 20px; margin: 0; font-weight: 700; letter-spacing: -.3px; }
+  .brand .dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981;
+                box-shadow: 0 0 0 0 #10b98188; animation: pulse 2s infinite; display:inline-block; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 #10b98188} 70%{box-shadow:0 0 0 8px #10b98100} 100%{box-shadow:0 0 0 0 #10b98100} }
+  .tag { color: var(--mut); font-size: 13px; }
+  .stats { margin-left: auto; display: flex; gap: 18px; align-items: center; font-size: 13px; }
+  .stats b { color: var(--fg); font-size: 16px; }
+  .stats .s { display:flex; flex-direction:column; line-height:1.2; }
+  .stats .s span { color: var(--mut); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  .theme-btn { background: var(--card); border: 1px solid var(--line); color: var(--fg);
+              width: 34px; height: 34px; border-radius: 9px; cursor: pointer; font-size: 15px; }
+  nav { max-width: 1200px; margin: 14px auto 0; display: flex; gap: 10px; flex-wrap: wrap; }
+  .nav-pill { display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+             background: var(--card); border: 1px solid var(--line); padding: 7px 13px;
+             border-radius: 999px; font-size: 13px; font-weight: 500; transition: .15s;
+             border-left: 3px solid var(--c); }
+  .nav-pill:hover { background: var(--card-h); transform: translateY(-1px); }
+  .nav-pill .count { background: var(--c); color: #fff; border-radius: 999px;
+                    padding: 1px 8px; font-size: 11px; font-weight: 600; }
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+  .cat { margin-bottom: 44px; scroll-margin-top: 150px; }
+  .cat-head { display: flex; align-items: center; gap: 14px; margin-bottom: 4px;
+             padding-bottom: 10px; border-bottom: 2px solid var(--c); }
+  .cat-head h2 { font-size: 19px; margin: 0; font-weight: 700; }
+  .cat-count { color: var(--mut); font-size: 13px; }
+  .errnote { color: #f59e0b; font-size: 12px; margin: 6px 0 0; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+          margin-top: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          padding: 16px; display: flex; flex-direction: column; gap: 9px; transition: .15s;
+          position: relative; overflow: hidden; }
+  .card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--c); opacity:.0; transition:.15s; }
+  .card:hover { background: var(--card-h); transform: translateY(-2px);
+               box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  .card:hover::before { opacity: 1; }
+  .card-top { display: flex; justify-content: space-between; align-items: center;
+             font-size: 12px; color: var(--mut); }
+  .src { font-weight: 600; color: var(--c); }
+  .card h3 { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; }
+  .card h3 a { text-decoration: none; }
+  .card h3 a:hover { text-decoration: underline; }
+  .sum { margin: 0; color: var(--mut); font-size: 13px; line-height: 1.5; }
+  .card-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 4px; }
+  .new { background: #10b981; color: #fff; font-size: 10px; font-weight: 700;
+         padding: 2px 7px; border-radius: 5px; letter-spacing: .5px; }
+  .dom { color: var(--mut); font-size: 11px; }
+  .empty { color: var(--mut); font-style: italic; }
+  footer { max-width: 1200px; margin: 0 auto; padding: 24px 20px 50px;
+           color: var(--mut); font-size: 12px; border-top: 1px solid var(--line);
+           display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .filter-row { max-width:1200px; margin: 18px auto 0; display:flex; gap:10px; align-items:center; }
+  .filter-row label { font-size:13px; color:var(--mut); display:flex; align-items:center; gap:7px; cursor:pointer; }
+  @media (max-width: 640px) {
+    .stats { width: 100%; margin-left: 0; justify-content: space-around; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>AllOps Radar</h1>
+      <span class="tag">Satni presek DevOps · SecOps · Platform · SRE · MLOps sveta</span>
+    </div>
+    <div class="stats">
+      <div class="s"><b>1838</b><span>stavki</span></div>
+      <div class="s"><b>56</b><span>novo (24h)</span></div>
+      <div class="s"><b>4</b><span>kategorija</span></div>
+      <button class="theme-btn" onclick="toggleTheme()" title="Tema">◐</button>
+    </div>
+  </div>
+  <nav><a href="#devops" class="nav-pill" style="--c:#6366f1">⚙️ DevOps · CI/CD · IaC<span class="count">25</span></a>
+<a href="#secops" class="nav-pill" style="--c:#ef4444">🛡️ SecOps · Cloud Security<span class="count">25</span></a>
+<a href="#platform_sre" class="nav-pill" style="--c:#10b981">🏗️ Platform Eng · SRE<span class="count">25</span></a>
+<a href="#mlops" class="nav-pill" style="--c:#f59e0b">🤖 MLOps · AI Infra<span class="count">25</span></a></nav>
+  <div class="filter-row">
+    <label><input type="checkbox" id="onlyNew" onchange="filterNew()"> Prikaži samo novo (24h)</label>
+  </div>
+</header>
+<main>
+
+        <section id="devops" class="cat" style="--c:#6366f1">
+          <div class="cat-head">
+            <h2>⚙️ DevOps · CI/CD · IaC</h2>
+            <span class="cat-count">25 stavki</span>
+          </div>
+          
+          <div class="grid">
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">GitHub Changelog</span>
+                <span class="age">pre 46 min</span>
+              </div>
+              <h3><a href="https://blog.github.com/changelog/2026-12-03-focused-issue-timeline-in-public-preview/" target="_blank" rel="noopener">Focused issue timeline in public preview</a></h3>
+              <p class="sum">Catching up on an issue shouldn’t mean scrolling through events or repeatedly selecting Load more to follow the conversation. The post Focused issue timeline in public preview appeared first on The GitHub Blog .</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">blog.github.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">GitHub Changelog</span>
+                <span class="age">pre 1 h</span>
+              </div>
+              <h3><a href="https://blog.github.com/changelog/2026-12-03-connect-azure-devops-trello-cypress-and-more-to-copilot/" target="_blank" rel="noopener">Connect Azure DevOps, Trello, Cypress, and more to Copilot</a></h3>
+              <p class="sum">You can now connect 17 more services to GitHub Copilot using connectors, which are GitHub-verified MCP servers. The new connectors are available in public preview and join more than 30 services you c… The post Connect Azure DevOps, Trello,…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">blog.github.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">GitHub Changelog</span>
+                <span class="age">pre 4 h</span>
+              </div>
+              <h3><a href="https://blog.github.com/changelog/2026-12-03-sha-256-git-repositories-are-now-in-public-preview/" target="_blank" rel="noopener">SHA-256 Git repositories are now in public preview</a></h3>
+              <p class="sum">Support for Git repositories that use SHA-256 is now available in public preview on github.com and GitHub Enterprise Cloud with data residency, giving you a more secure alternative to SHA-1 for new r… The post SHA-256 Git repositories are…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">blog.github.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">CNCF Blog</span>
+                <span class="age">pre 8 h</span>
+              </div>
+              <h3><a href="https://www.cncf.io/blog/2026/12/03/rebuilding-2500-vm-test-lab-on-kubevirt/" target="_blank" rel="noopener">Rebuilding a 2,500-VM test lab on KubeVirt: Keeping IPMI provisioning with KubeVirtBMC</a></h3>
+              <p class="sum">One of KubeVirtBMC’s adopters rebuilt its 2,500-VM test lab on CNCF projects: Kubernetes as the platform, KubeVirt to run the VMs, and Metal3 to provision and manage them over IPMI, with cert-manager and Helm handling certificates...</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">cncf.io</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Cloudflare Blog</span>
+                <span class="age">pre 9 h</span>
+              </div>
+              <h3><a href="https://blog.cloudflare.com/project-quantum-leap/" target="_blank" rel="noopener">Project Quantum Leap: Cloudflare will be fully post-quantum in 2027</a></h3>
+              <p class="sum">Cloudflare spent almost a decade helping push the industry to post-quantum cryptography. Now that AI-accelerated research has made the move to post-quantum even more urgent we’ve moved our deadline to be fully post-quantum from 2029 to…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">blog.cloudflare.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">GitHub Changelog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://blog.github.com/changelog/2026-12-02-per-model-token-breakdown-in-the-ai-usage-rest-api/" target="_blank" rel="noopener">Per-model token breakdown in the AI usage REST API</a></h3>
+              <p class="sum">You can now get a per-model breakdown of the tokens behind your AI credits from the GitHub REST API. The following AI credit usage endpoints return token counts: The post Per-model token breakdown in the AI usage REST API appeared first on…</p>
+              <div class="card-foot"><span class="dom">blog.github.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">GitHub Changelog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://blog.github.com/changelog/2026-12-02-billing-usage-report-api-limited-to-the-past-24-months/" target="_blank" rel="noopener">Billing usage report API limited to the past 24 months</a></h3>
+              <p class="sum">Starting January 1, 2027, the Get billing usage report REST API endpoints return only data from the past 24 months. This matches the retention of the other billing usage report endpoints, such as the… The post Billing usage report API…</p>
+              <div class="card-foot"><span class="dom">blog.github.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">GitHub Changelog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://blog.github.com/changelog/2026-12-02-usage-reports-now-include-a-user-id-column/" target="_blank" rel="noopener">Usage reports now include a user ID column</a></h3>
+              <p class="sum">Usage reports that include a username column now include a user_id column next to it. The column contains the ID of the account that generated the usage, including bot accounts, and it&#x27;s empty for us… The post Usage reports now include a…</p>
+              <div class="card-foot"><span class="dom">blog.github.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">GitLab Blog</span>
+                <span class="age">pre 21 h</span>
+              </div>
+              <h3><a href="https://about.gitlab.com/blog/gitlab-forrester-devops-wave-2026/" target="_blank" rel="noopener">GitLab named a Leader in The Forrester Wave: DevOps Platforms, Q4 2026</a></h3>
+              <p class="sum">GitLab has been named a Leader in The Forrester Wave™: DevOps Platforms, Q4 2026, receiving the highest possible scores in the criteria we believe critical to scaling AI-assisted software delivery, including security capabilities, policy…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">about.gitlab.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">GitHub Changelog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://blog.github.com/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/" target="_blank" rel="noopener">pull_request_target enforcement begins December 2</a></h3>
+              <p class="sum">Starting Wednesday, December 2, 2026, GitHub Actions will block pull_request_target workflows by default in affected public repositories unless an applicable GitHub Actions event policy explicitly al… The post pull_request_target…</p>
+              <div class="card-foot"><span class="dom">blog.github.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">Cloudflare Blog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://blog.cloudflare.com/varlock-joins-cloudflare/" target="_blank" rel="noopener">Varlock is joining Cloudflare</a></h3>
+              <p class="sum">Varlock is joining Cloudflare to bring structured schema validation and security guardrails to environment variables. Together, we are building open standards to protect secrets across local development, production, and AI workflows.</p>
+              <div class="card-foot"><span class="dom">blog.cloudflare.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">CNCF Blog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://www.cncf.io/blog/2026/12/02/lessons-from-production-scaling-opentelemetry-and-measuring-ebpf-overhead/" target="_blank" rel="noopener">Lessons from production: Scaling OpenTelemetry and measuring eBPF overhead</a></h3>
+              <p class="sum">Why the data had to get better In December 2025 we shared how we built an observability platform with OpenTelemetry (OTel) and a central LGTM backend (Loki, Grafana, Tempo, Mimir). In our second post, we introduced...</p>
+              <div class="card-foot"><span class="dom">cncf.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">GitHub Changelog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://blog.github.com/changelog/2026-12-01-deprecation-of-org-model-targeting-rules-preview/" target="_blank" rel="noopener">Targeted organization model rules are closing down</a></h3>
+              <p class="sum">We are closing down the preview of targeted organization model rules for Copilot Business and Copilot Enterprise on github.com and GHE.com. Support for Copilot targeted model rules ends on January 12… The post Targeted organization model…</p>
+              <div class="card-foot"><span class="dom">blog.github.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">GitHub Changelog</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://blog.github.com/changelog/2026-12-01-upcoming-github-platform-updates-to-protect-the-customer-experience/" target="_blank" rel="noopener">Upcoming GitHub platform limits protect the customer experience</a></h3>
+              <p class="sum">Starting January 5, 2027, GitHub will introduce platform limits for key enterprise and organization capabilities. These limits are intended to help maintain platform stability, availability, and perf… The post Upcoming GitHub platform…</p>
+              <div class="card-foot"><span class="dom">blog.github.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">GitHub Changelog</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://blog.github.com/changelog/2026-12-01-a-rebuilt-command-palette-is-now-generally-available/" target="_blank" rel="noopener">The GitHub command palette, rebuilt</a></h3>
+              <p class="sum">GitHub&#x27;s command palette has been rebuilt from the ground up, and it&#x27;s now generally available. After five years in feature preview, the rebuilt palette brings keyboard-first navigation and search to… The post The GitHub command palette,…</p>
+              <div class="card-foot"><span class="dom">blog.github.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">Kubernetes Blog</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/" target="_blank" rel="noopener">Beyond CPU Utilization: Using PSI to Diagnose Kubernetes Resource Contention</a></h3>
+              <p class="sum">I work on latency-sensitive AI inference services, where understanding why requests slow down matters. CPU utilization is one of the first things I check when investigating performance issues. But it doesn&#x27;t tell me whether workloads are…</p>
+              <div class="card-foot"><span class="dom">kubernetes.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">Docker Blog</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://www.docker.com/blog/announcing-docker-vmm-ga/" target="_blank" rel="noopener">Announcing Docker VMM GA</a></h3>
+              <p class="sum">Docker VMM is now generally available in Docker Desktop 4.101 for macOS, Windows (x86), and Linux, with faster file access and memory returned after jobs.</p>
+              <div class="card-foot"><span class="dom">docker.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">CNCF Blog</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://www.cncf.io/blog/2026/12/01/building-secure-ai-agent-infrastructure-with-openshell/" target="_blank" rel="noopener">Building secure AI agent infrastructure with OpenShell</a></h3>
+              <p class="sum">A rich AI ecosystem needs more than powerful models and agents. It needs a shared foundation where developers can build the security, infrastructure, and operational tools that AI applications depend on. Kubernetes gave the cloud…</p>
+              <div class="card-foot"><span class="dom">cncf.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">Cloudflare Blog</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://blog.cloudflare.com/pq-is-still-safe/" target="_blank" rel="noopener">Post-quantum cryptography is still safe</a></h3>
+              <p class="sum">Anthropic published new math on the lattice problems behind post-quantum cryptography. The attacks need quantum computers that don&#x27;t exist, and runtimes longer than the life of the galaxy. Your encrypted data and Internet connections are…</p>
+              <div class="card-foot"><span class="dom">blog.cloudflare.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">CNCF Blog</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://www.cncf.io/blog/2026/11/30/from-runtime-alert-to-merge-request-an-ai-agent-that-mitigates-kubernetes-threats-with-falco-and-kyverno/" target="_blank" rel="noopener">From runtime alert to merge request: An AI agent that mitigates Kubernetes threats with Falco and Kyverno</a></h3>
+              <p class="sum">Kubernetes has become the standard platform for running business applications, from ecommerce services to cloud-native network functions. Workloads are created, scaled and replaced every few minutes, and every container is a potential…</p>
+              <div class="card-foot"><span class="dom">cncf.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">GitLab Blog</span>
+                <span class="age">pre 3 d</span>
+              </div>
+              <h3><a href="https://about.gitlab.com/blog/verify-duo-agent-platform-sandbox-rules/" target="_blank" rel="noopener">How to verify your GitLab Duo Agent Platform sandbox rules</a></h3>
+              <p class="sum">AI agents that run code on your behalf raise an obvious question: What can they reach? An agent that can call any domain or write anywhere on the filesystem can leak source code, tokens, or data, or pull in a malicious package, putting…</p>
+              <div class="card-foot"><span class="dom">about.gitlab.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">CNCF Blog</span>
+                <span class="age">pre 6 d</span>
+              </div>
+              <h3><a href="https://www.cncf.io/blog/2026/11/27/control-the-harness-own-your-sovereignty/" target="_blank" rel="noopener">Control the harness, own your sovereignty</a></h3>
+              <p class="sum">AI has grown up fast. It’s not a lab experiment anymore – it’s running in production, powering real decisions, in every industry one can name. But sit in on any conversation about scaling AI and it...</p>
+              <div class="card-foot"><span class="dom">cncf.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">HashiCorp Blog</span>
+                <span class="age">pre 10 d</span>
+              </div>
+              <h3><a href="https://www.hashicorp.com/blog/terraform-introduces-tfpolicy-support-for-stacks-scim-support-and-more" target="_blank" rel="noopener">Terraform introduces tfpolicy support for Stacks, SCIM support, and more</a></h3>
+              <p class="sum">HCP Terraform and Terraform Enterprise enhance orchestration, AI-ready workflows, and governance to help teams scale infrastructure securely and efficiently.</p>
+              <div class="card-foot"><span class="dom">hashicorp.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">Kubernetes Blog</span>
+                <span class="age">pre 10 d</span>
+              </div>
+              <h3><a href="https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/" target="_blank" rel="noopener">Kubernetes v1.38 Sneak Peek</a></h3>
+              <p class="sum">As we get closer to the release date for Kubernetes v1.38, the project develops and matures, features may be deprecated, removed, or replaced with better ones for the project&#x27;s overall health. This blog post outlines some of the planned…</p>
+              <div class="card-foot"><span class="dom">kubernetes.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">Docker Blog</span>
+                <span class="age">pre 8 d</span>
+              </div>
+              <h3><a href="https://www.docker.com/blog/prove-your-ai-agent-guardrails-work/" target="_blank" rel="noopener">Prove your AI agent guardrails work</a></h3>
+              <p class="sum">Coding agents can reach more than their task needs. See how Docker AI Governance controls network, filesystem, credential, and MCP access, then test it.</p>
+              <div class="card-foot"><span class="dom">docker.com</span></div>
+            </article></div>
+        </section>
+
+        <section id="secops" class="cat" style="--c:#ef4444">
+          <div class="cat-head">
+            <h2>🛡️ SecOps · Cloud Security</h2>
+            <span class="cat-count">25 stavki</span>
+          </div>
+          
+          <div class="grid">
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">BleepingComputer</span>
+                <span class="age">pre 9 min</span>
+              </div>
+              <h3><a href="https://www.bleepingcomputer.com/news/security/critical-vbulletin-flaw-lets-attackers-run-commands-without-logging-in/" target="_blank" rel="noopener">Critical vBulletin flaw lets attackers run commands without logging in</a></h3>
+              <p class="sum">A critical remote code execution flaw in the vBulletin forum software allows unauthenticated attackers to run PHP functions or OS commands with a single request to the vulnerable server. [...]</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">bleepingcomputer.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">BleepingComputer</span>
+                <span class="age">pre 1 h</span>
+              </div>
+              <h3><a href="https://www.bleepingcomputer.com/news/security/critical-21-year-old-linux-flaw-lets-hackers-bypass-firewall-rules/" target="_blank" rel="noopener">Critical 21-year-old Linux flaw lets hackers bypass firewall rules</a></h3>
+              <p class="sum">A critical Linux kernel vulnerability dating back nearly 21 years could let remote attackers bypass firewall rules using specially crafted IPv6 packets. [...]</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">bleepingcomputer.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The Hacker News</span>
+                <span class="age">pre 3 h</span>
+              </div>
+              <h3><a href="https://thehackernews.com/2026/12/critical-codesys-flaw-lets-hackers-take.html" target="_blank" rel="noopener">Critical CODESYS Flaw Lets Hackers Take Over Industrial Controllers Without a Password</a></h3>
+              <p class="sum">A critical flaw in CODESYS Control, the runtime software used in programmable logic controllers (PLCs) from many manufacturers, allows an attacker to run code on a controller without a password and without user action. The one requirement…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thehackernews.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The Hacker News</span>
+                <span class="age">pre 3 h</span>
+              </div>
+              <h3><a href="https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html" target="_blank" rel="noopener">8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware</a></h3>
+              <p class="sum">An &quot;active and evolving&quot; campaign targeting the Python Package Index (PyPI) repository has been found to employ a novel technique dubbed DevGating that uses the victim&#x27;s Python dependencies as a key to unlock the payload. The campaign,…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thehackernews.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The Hacker News</span>
+                <span class="age">pre 4 h</span>
+              </div>
+              <h3><a href="https://thehackernews.com/2026/12/fake-mcp-servers-on-github-target.html" target="_blank" rel="noopener">Fake MCP Servers on GitHub Target Claude and Cursor Users with Crypto-Stealing Malware</a></h3>
+              <p class="sum">Malicious MCP servers on GitHub run a stealer and a clipboard hijacker on Windows the moment an AI coding agent starts them, the application-security firm Apiiro reported last week. The servers pose as tools for the Lighter and Aster…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thehackernews.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">BleepingComputer</span>
+                <span class="age">pre 6 h</span>
+              </div>
+              <h3><a href="https://www.bleepingcomputer.com/news/security/how-attackers-are-adapting-clickfix-into-longer-attack-chains/" target="_blank" rel="noopener">How Attackers Are Adapting ClickFix Into Longer Attack Chains</a></h3>
+              <p class="sum">ClickFix is no longer just a script download. See how attackers use it for malvertising lures, lateral movement, and RATS, and how to break the chain. [...]</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">bleepingcomputer.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">BleepingComputer</span>
+                <span class="age">pre 6 h</span>
+              </div>
+              <h3><a href="https://www.bleepingcomputer.com/news/security/device-code-phishing-campaign-plants-rogue-devices-in-305-entra-tenants/" target="_blank" rel="noopener">Device-code phishing campaign plants rogue devices in 305 Entra tenants</a></h3>
+              <p class="sum">Hackers in an ongoing device code phishing campaign registered more than 400 rogue Windows devices in Microsoft Entra ID environments across 305 organizations. [...]</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">bleepingcomputer.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The Hacker News</span>
+                <span class="age">pre 7 h</span>
+              </div>
+              <h3><a href="https://thehackernews.com/2026/12/lunex-stealer-targets-european.html" target="_blank" rel="noopener">Lunex Stealer Targets European Hospitality Firms With Fake Google Translate Extension</a></h3>
+              <p class="sum">Cybersecurity researchers have disclosed details of a new delivery chain that has been used to deliver an information stealer and malware-as-a-service (MaaS) platform known as Lunex in attacks targeting the hospitality sector in Europe.…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thehackernews.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">BleepingComputer</span>
+                <span class="age">pre 7 h</span>
+              </div>
+              <h3><a href="https://www.bleepingcomputer.com/news/security/zero-click-attacks-in-microsoft-365-copilot-enabled-data-theft/" target="_blank" rel="noopener">Zero-Click attacks in Microsoft 365 Copilot enabled data theft</a></h3>
+              <p class="sum">Three zero-click attacks, collectively called ReLeak, bypass prompt injection protections in Microsoft 365 Copilot and could let an attacker extract confidential information from internal emails without any interaction from the target.…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">bleepingcomputer.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The Hacker News</span>
+                <span class="age">pre 8 h</span>
+              </div>
+              <h3><a href="https://thehackernews.com/2026/12/how-hackers-exploit-mfa-webinar-reveals.html" target="_blank" rel="noopener">How Hackers Exploit MFA: Webinar Reveals Lessons From 6,000 Real-World Attacks</a></h3>
+              <p class="sum">Having multi-factor authentication (MFA) in place doesn&#x27;t mean your organization is safe from account takeover. Attackers are using AI to create phishing kits, carry out voice phishing attacks, and trick users into giving up access to…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thehackernews.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The Hacker News</span>
+                <span class="age">pre 9 h</span>
+              </div>
+              <h3><a href="https://thehackernews.com/2026/12/patches-take-weeks-heres-what-to-do.html" target="_blank" rel="noopener">Patches Take Weeks, Here&#x27;s What to Do Until Then</a></h3>
+              <p class="sum">When a new vulnerability comes out, most teams wait for the patch. The problem is that’s usually still weeks away, and exposure starts long before then. Today, that waiting time matters more and more, because attackers are increasingly…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thehackernews.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">CISA Advisories</span>
+                <span class="age">pre 9 h</span>
+              </div>
+              <h3><a href="https://www.cisa.gov/news-events/alerts/2026/12/03/cisa-adds-one-known-exploited-vulnerability-catalog" target="_blank" rel="noopener">CISA Adds One Known Exploited Vulnerability to Catalog</a></h3>
+              <p class="sum">CISA has added one new vulnerability to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2026-87887 Acronis Backup Incorrect Authorization Vulnerability This type of vulnerability is a…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">cisa.gov</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">BleepingComputer</span>
+                <span class="age">pre 9 h</span>
+              </div>
+              <h3><a href="https://www.bleepingcomputer.com/news/security/uk-will-ban-public-sector-orgs-from-paying-ransomware-gangs/" target="_blank" rel="noopener">UK announces ransomware payment ban for public sector orgs</a></h3>
+              <p class="sum">The United Kingdom has announced that public sector organizations and critical national infrastructure providers will be banned from paying ransoms following ransomware attacks. [...]</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">bleepingcomputer.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">BleepingComputer</span>
+                <span class="age">pre 10 h</span>
+              </div>
+              <h3><a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-november-windows-11-updates-break-autodesk-cloud-sync/" target="_blank" rel="noopener">Microsoft: November Windows updates break Autodesk cloud sync</a></h3>
+              <p class="sum">Microsoft says Autodesk users are experiencing cloud sync errors after installing the November 2026 Windows 11 security update (KB5132061) or hotpatch (KB5132043). [...]</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">bleepingcomputer.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The Hacker News</span>
+                <span class="age">pre 11 h</span>
+              </div>
+              <h3><a href="https://thehackernews.com/2026/12/critical-vbulletin-flaw-gets-public.html" target="_blank" rel="noopener">Critical vBulletin Flaw Gets Public Exploit for Unauthenticated Remote Code Execution</a></h3>
+              <p class="sum">A proof-of-concept exploit is now public for a critical flaw in vBulletin that allows anyone without an account to run operating system commands on a self-hosted forum server. The flaw, tracked as CVE-2026-137330 and named vBulletin2Shell,…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thehackernews.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">BleepingComputer</span>
+                <span class="age">pre 12 h</span>
+              </div>
+              <h3><a href="https://www.bleepingcomputer.com/news/security/port-of-rotterdam-authority-investigates-data-breach-exposing-employee-info/" target="_blank" rel="noopener">Port of Rotterdam Authority discloses data breach after cyberattack</a></h3>
+              <p class="sum">The Port of Rotterdam Authority says that threat actors have gained access to employees&#x27; personal information in a recent cyberattack. [...]</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">bleepingcomputer.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The Hacker News</span>
+                <span class="age">pre 12 h</span>
+              </div>
+              <h3><a href="https://thehackernews.com/2026/12/perplexity-uncovers-autonomous-ai.html" target="_blank" rel="noopener">Autonomous AI Hacker Targets Perplexity, Reportedly Breaches Two Other Companies</a></h3>
+              <p class="sum">Artificial intelligence (AI) company Perplexity has disclosed that its infrastructure was the target of an unsuccessful attack conducted by an autonomous large language model (LLM)-driven agent in late October and early November 2026 with…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thehackernews.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">BleepingComputer</span>
+                <span class="age">pre 13 h</span>
+              </div>
+              <h3><a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-recent-windows-updates-cause-boot-issues-on-some-pcs/" target="_blank" rel="noopener">Microsoft: Recent Windows updates cause boot issues on some PCs</a></h3>
+              <p class="sum">Microsoft has confirmed that Windows 11 updates released since October 2026 are causing boot issues on systems with outdated PxHlpa64.sys drivers. [...]</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">bleepingcomputer.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The Hacker News</span>
+                <span class="age">pre 14 h</span>
+              </div>
+              <h3><a href="https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html" target="_blank" rel="noopener">NSA Urges Immediate Post-Quantum Migration After Undisclosed AI Cryptography Discoveries</a></h3>
+              <p class="sum">The U.S. National Security Agency yesterday told the owners, operators, and vendors of National Security Systems (NSS) to accelerate their transition to post-quantum cryptography immediately. Frontier AI companies have privately disclosed…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thehackernews.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The Hacker News</span>
+                <span class="age">pre 14 h</span>
+              </div>
+              <h3><a href="https://thehackernews.com/2026/12/critical-jetbrains-teamcity-flaw-lets.html" target="_blank" rel="noopener">Critical JetBrains TeamCity Flaw Lets Attackers Hijack Build Agents Without Authentication</a></h3>
+              <p class="sum">JetBrains on Wednesday disclosed a critical security flaw impacting on-premises versions of TeamCity that could be exploited to bypass authentication and take over authorized build agents. The vulnerability, tracked as CVE-2026-136858,…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thehackernews.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The Hacker News</span>
+                <span class="age">pre 15 h</span>
+              </div>
+              <h3><a href="https://thehackernews.com/2026/12/iran-linked-hackers-escalate-campaign.html" target="_blank" rel="noopener">Iran-Linked Hackers Escalate Campaign Targeting U.S. and U.K. Water and Energy Systems</a></h3>
+              <p class="sum">A pro-Iranian group has been linked to a &quot;sustained campaign&quot; targeting internet-exposed industrial control systems (ICS) spanning water, wastewater, and energy organizations in the U.S. and the U.K. The activity has been attributed to a…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thehackernews.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">BleepingComputer</span>
+                <span class="age">pre 22 h</span>
+              </div>
+              <h3><a href="https://www.bleepingcomputer.com/news/security/osaic-wealth-data-breach-impacts-personal-info-of-33-million-people/" target="_blank" rel="noopener">Osaic Wealth data breach impacts personal info of 3.3 million people</a></h3>
+              <p class="sum">Independent broker-dealer and investment adviser Osaic Wealth is notifying customers about a security breach that exposed sensitive personal information. [...]</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">bleepingcomputer.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">BleepingComputer</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://www.bleepingcomputer.com/news/security/autonomous-ai-attack-targeted-perplexity-to-steal-cloud-credentials/" target="_blank" rel="noopener">Autonomous AI attack targeted Perplexity to steal cloud credentials</a></h3>
+              <p class="sum">Perplexity was targeted by an autonomous AI hacking agent in an unsuccessful attempt to steal cloud credentials that would provide access to advanced AI models through Amazon Bedrock. [...]</p>
+              <div class="card-foot"><span class="dom">bleepingcomputer.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">BleepingComputer</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://www.bleepingcomputer.com/news/security/new-tzrat-android-malware-silently-livestreams-victims-screens/" target="_blank" rel="noopener">New TZRat Android malware silently livestreams victims’ screens</a></h3>
+              <p class="sum">A newly discovered Android remote access trojan (RAT) called TZRat can livestream everything displayed on a device without triggering a sharing prompt or showing an indicator in the status bar. [...]</p>
+              <div class="card-foot"><span class="dom">bleepingcomputer.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">AWS Security Blog</span>
+                <span class="age">pre 17 h</span>
+              </div>
+              <h3><a href="https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/" target="_blank" rel="noopener">Accelerating the adoption of post-quantum cryptography</a></h3>
+              <p class="sum">Amazon joined with other leading technology companies to voice support for new guidance from the National Security Agency (NSA) urging companies to adopt post-quantum cryptography (PQC). AWS has been preparing for this transition for more…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">aws.amazon.com</span></div>
+            </article></div>
+        </section>
+
+        <section id="platform_sre" class="cat" style="--c:#10b981">
+          <div class="cat-head">
+            <h2>🏗️ Platform Eng · SRE</h2>
+            <span class="cat-count">25 stavki</span>
+          </div>
+          
+          <div class="grid">
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Grafana Labs Blog</span>
+                <span class="age">pre 1 h</span>
+              </div>
+              <h3><a href="https://grafana.com/blog/save-the-date-grafanacon-2027-is-coming-to-new-york-city-in-april-/" target="_blank" rel="noopener">Save the date: GrafanaCON 2027 is coming to New York City in April!</a></h3>
+              <p class="sum">New York is the city that never sleeps, which makes it a fitting home for a community that&#x27;s always on call. GrafanaCON 2027 is coming to New York City, April 27-29, 2027 . Join us at Convene Brookfield Place in Lower Manhattan for our…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">grafana.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 48 min</span>
+              </div>
+              <h3><a href="https://thenewstack.io/vercel-mcp-inference-tools/" target="_blank" rel="noopener">Vercel lets Claude Code and Codex call image, extraction, and scoring models without an API key</a></h3>
+              <p class="sum">Developers working in Claude Code, Codex, or other supported coding agents can now invoke AI models through Vercel’s AI Gateway The post Vercel lets Claude Code and Codex call image, extraction, and scoring models without an API key…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 3 h</span>
+              </div>
+              <h3><a href="https://thenewstack.io/eks-kubernetes-ai-agents/" target="_blank" rel="noopener">“I love boring software.” An Amazon EKS veteran makes the case for Kubernetes</a></h3>
+              <p class="sum">Jesse Butler has been to about 10 KubeCons, by his count. He still likes seeing how many hands go up The post “I love boring software.” An Amazon EKS veteran makes the case for Kubernetes appeared first on The New Stack .</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 3 h</span>
+              </div>
+              <h3><a href="https://thenewstack.io/nvidia-nemotron-4-models/" target="_blank" rel="noopener">Nvidia’s next Nemotron models are built for coding agents that never clock out</a></h3>
+              <p class="sum">Nvidia’s Nemotron 4 Super arrives in early 2027 for long-running coding agents. Here’s what it promises, what the leaks said, and what went into building it. The post Nvidia’s next Nemotron models are built for coding agents that never…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 4 h</span>
+              </div>
+              <h3><a href="https://thenewstack.io/ai-database-breaking-points/" target="_blank" rel="noopener">ScyllaDB on where AI agent workloads break databases</a></h3>
+              <p class="sum">As more organizations roll out and rely on agentic workloads, teams are seeing new demands across their cloud infrastructure. And The post ScyllaDB on where AI agent workloads break databases appeared first on The New Stack .</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 5 h</span>
+              </div>
+              <h3><a href="https://thenewstack.io/webflow-agent-code-review/" target="_blank" rel="noopener">What it takes to make a platform agent-ready, according to Webflow’s CTO</a></h3>
+              <p class="sum">Imagine: You ask an AI agent to update a web page, and the result looks right. Before you publish it, The post What it takes to make a platform agent-ready, according to Webflow’s CTO appeared first on The New Stack .</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 6 h</span>
+              </div>
+              <h3><a href="https://thenewstack.io/can-you-trust-an-ai-model/" target="_blank" rel="noopener">What Anthropic, Nvidia, and Reflection look for in a trustworthy AI model</a></h3>
+              <p class="sum">Early on Monday morning, at AWS re:Invent, AI executives asked each other, “What makes a model trustworthy?” It’s a good The post What Anthropic, Nvidia, and Reflection look for in a trustworthy AI model appeared first on The New Stack .</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 7 h</span>
+              </div>
+              <h3><a href="https://thenewstack.io/amazon-ergo-vs-claude-opus-5-5/" target="_blank" rel="noopener">Amazon Ergo vs. Claude Opus 5.5: Similar scores, but far from perfect</a></h3>
+              <p class="sum">AWS launched Ergo on Tuesday at its annual re:Invent conference. An AI model that AWS is pitching for coding work, The post Amazon Ergo vs. Claude Opus 5.5: Similar scores, but far from perfect appeared first on The New Stack .</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 11 h</span>
+              </div>
+              <h3><a href="https://thenewstack.io/openai-spacex-grok-build/" target="_blank" rel="noopener">“This is a nothingburger”: OpenAI and SpaceX end 3-month standoff, but Grok Build subscribers will pay extra for GPT models</a></h3>
+              <p class="sum">More than three months after OpenAI declared that it would withdraw direct access to its models from Cursor following the The post “This is a nothingburger”: OpenAI and SpaceX end 3-month standoff, but Grok Build subscribers will pay extra…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">Grafana Labs Blog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://grafana.com/blog/agento11y-open-source-safety-and-observability-for-local-coding-agents-by-grafana-labs/" target="_blank" rel="noopener">agento11y: open source safety and observability for local coding agents, by Grafana Labs</a></h3>
+              <p class="sum">If there was an incident at your company where an agent leaked credentials or took down production, could you immediately confirm the agent wasn’t yours? Could you verify which projects your agent touched, which commands they ran, which…</p>
+              <div class="card-foot"><span class="dom">grafana.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 23 h</span>
+              </div>
+              <h3><a href="https://thenewstack.io/subquadratic-savant-context-window/" target="_blank" rel="noopener">4 million tokens for 40 cents — the economics of RAG just changed</a></h3>
+              <p class="sum">The economics of long-context inference have shaped how developers architect AI agents. Cheaper multimillion-token inference could reduce context management outside The post 4 million tokens for 40 cents — the economics of RAG just changed…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/cncf-tech-radar-2026/" target="_blank" rel="noopener">The CNCF’s Tech Radar report explores why a boring tool can be a developer’s first recommendation</a></h3>
+              <p class="sum">A tool can be thoroughly unexciting and still be the first thing a developer recommends. Liam Bollmann-Dodd of SlashData hears The post The CNCF’s Tech Radar report explores why a boring tool can be a developer’s first recommendation…</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/cloudflare-acquires-varlock-secrets/" target="_blank" rel="noopener">Cloudflare’s open source shopping spree has netted Astro, VoidZero, and Deno. Now it’s going for secrets management.</a></h3>
+              <p class="sum">Cloudflare’s collection of open source developer tools is getting bigger, with news that it has snapped up the team behind The post Cloudflare’s open source shopping spree has netted Astro, VoidZero, and Deno. Now it’s going for secrets…</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/edb-altinity-postgres-clickhouse-kubecon/" target="_blank" rel="noopener">What EDB and Altinity want to make boring about AI databases</a></h3>
+              <p class="sum">An AI agent can help a developer build a dashboard in an afternoon. The database behind it still has to The post What EDB and Altinity want to make boring about AI databases appeared first on The New Stack .</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/openai-dots-plus-enterprise/" target="_blank" rel="noopener">OpenAI just turned on dots by default in ChatGPT Enterprise. Here’s what they can access.</a></h3>
+              <p class="sum">On Wednesday, OpenAI is enabling dots by default in ChatGPT Enterprise and expanding access to Plus subscribers and all Business The post OpenAI just turned on dots by default in ChatGPT Enterprise. Here’s what they can access. appeared…</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/claude-aws-on-prem/" target="_blank" rel="noopener">Anthropic’s Claude goes on-prem for the first time, locked in an AWS cage</a></h3>
+              <p class="sum">At AWS re:Invent on Wednesday, AWS and Anthropic announced that enterprises and governments can now run Anthropic’s Claude models inside The post Anthropic’s Claude goes on-prem for the first time, locked in an AWS cage appeared first on…</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Datadog Blog</span>
+                <span class="age">pre 21 h</span>
+              </div>
+              <h3><a href="https://www.datadoghq.com/blog/coding-agents-luna-and-opus-play-rollercoaster-tycoon/" target="_blank" rel="noopener">What we learned by watching Luna and Opus play RollerCoaster Tycoon</a></h3>
+              <p class="sum">We ran an experiment observing how Luna and Opus approached maximizing RollerCoaster Tycoon game scores. Learn more about what the game showed us about how coding agents reason through quantitative challenges.</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">datadoghq.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/engineers-become-process-engineers/" target="_blank" rel="noopener">AI agents write code faster than humans ever could. So why does it still take so long to ship?</a></h3>
+              <p class="sum">For most of software’s history, the scarce resource was people who could write code. Every process the industry built accepted The post AI agents write code faster than humans ever could. So why does it still take so long to ship? appeared…</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/aws-continuum-agent-security-blindspots/" target="_blank" rel="noopener">“There is no scalable way to find them all”: AWS Continuum wants to illuminate agent security blind spots</a></h3>
+              <p class="sum">In mathematics, a continuum is a theory or model that defines and guarantees a gradual transition from one condition to The post “There is no scalable way to find them all”: AWS Continuum wants to illuminate agent security blind spots…</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/google-antigravity-orchestration-terms/" target="_blank" rel="noopener">Google spells out how third-party tools can run Antigravity</a></h3>
+              <p class="sum">Google has revised its Antigravity terms of service to spell out how third-party tools can invoke its coding agent. An The post Google spells out how third-party tools can run Antigravity appeared first on The New Stack .</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/spacex-cursor-grok-build/" target="_blank" rel="noopener">SpaceX folds Cursor into Grok Build, touting speed and model choice. Where OpenAI fits remains unclear.</a></h3>
+              <p class="sum">Cursor, one of the most prominent players in AI coding, is no more — in name, at least. After mounting The post SpaceX folds Cursor into Grok Build, touting speed and model choice. Where OpenAI fits remains unclear. appeared first on The…</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/agents-md-instruction-files/" target="_blank" rel="noopener">GitHub now has 1.4 million AGENTS.md files — and AI agents are rewriting their own rules</a></h3>
+              <p class="sum">Coding agents are helping rewrite the repository instructions that govern their behavior, raising concerns about how developers review and enforce The post GitHub now has 1.4 million AGENTS.md files — and AI agents are rewriting their own…</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/kubernetes-workload-portability-vmware/" target="_blank" rel="noopener">Bridging the hybrid gap: How Broadcom and Kubernetes are tackling workload portability</a></h3>
+              <p class="sum">A major airline wanted developers to have the same experience deploying to Amazon EKS in the cloud and to VMware’s The post Bridging the hybrid gap: How Broadcom and Kubernetes are tackling workload portability appeared first on The New…</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/aws-ergo-model/" target="_blank" rel="noopener">AWS launches Ergo, a 1.1T open-weights model built to take on Kimi and DeepSeek</a></h3>
+              <p class="sum">At its annual re:Invent conference on Tuesday, AWS launched Ergo, a new 1.1-trillion-parameter frontier-level open-weights model that, at least in The post AWS launches Ergo, a 1.1T open-weights model built to take on Kimi and DeepSeek…</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">The New Stack</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://thenewstack.io/aws-duckdb-athena-redshift-emr/" target="_blank" rel="noopener">AWS is rebuilding its analytics stack for AI agents. DuckDB is at the center of it.</a></h3>
+              <p class="sum">Amazon’s cloud computing subsidiary has announced a major overhaul of its analytics portfolio, betting that the rise of AI agents The post AWS is rebuilding its analytics stack for AI agents. DuckDB is at the center of it. appeared first…</p>
+              <div class="card-foot"><span class="dom">thenewstack.io</span></div>
+            </article></div>
+        </section>
+
+        <section id="mlops" class="cat" style="--c:#f59e0b">
+          <div class="cat-head">
+            <h2>🤖 MLOps · AI Infra</h2>
+            <span class="cat-count">25 stavki</span>
+          </div>
+          
+          <div class="grid">
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Databricks Blog</span>
+                <span class="age">pre -5 min</span>
+              </div>
+              <h3><a href="https://www.databricks.com/blog/beyond-semantic-model-composable-metrics-ai-agents" target="_blank" rel="noopener">Beyond the semantic model: composable metrics for AI agents</a></h3>
+              <p class="sum">Traditional semantic models bring together the tables, relationships, and metrics...</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">databricks.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Hugging Face Blog</span>
+                <span class="age">pre 5 h</span>
+              </div>
+              <h3><a href="https://huggingface.co/blog/allenai/molmo3" target="_blank" rel="noopener">Molmo 3: Bringing 3D understanding and grounding to an open vision-language model</a></h3>
+              
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">huggingface.co</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Databricks Blog</span>
+                <span class="age">pre 1 h</span>
+              </div>
+              <h3><a href="https://www.databricks.com/blog/build-end-end-ml-workflows-genie-code" target="_blank" rel="noopener">Build end-to-end ML workflows with Genie Code</a></h3>
+              <p class="sum">Building a machine learning model is only one part of putting ML into production....</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">databricks.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">NVIDIA Technical Blog</span>
+                <span class="age">pre 3 h</span>
+              </div>
+              <h3><a href="https://developer.nvidia.com/blog/combine-tile-code-and-simt-library-calls-in-one-kernel-with-nvidia-cuda-tile/" target="_blank" rel="noopener">Combine Tile Code and SIMT Library Calls in One Kernel with NVIDIA CUDA Tile</a></h3>
+              <p class="sum">NVIDIA CUDA Tile enables you to write GPU kernels in terms of tiles instead of threads. You load a tile of data, operate on it as a whole, and store the result....</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">developer.nvidia.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Google AI Blog</span>
+                <span class="age">pre 3 h</span>
+              </div>
+              <h3><a href="https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/" target="_blank" rel="noopener">Introducing mid-conversation instructions in the Gemini API</a></h3>
+              <p class="sum">Mid-conversation instruction and tool changes preview</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">blog.google</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">NVIDIA Technical Blog</span>
+                <span class="age">pre 3 h</span>
+              </div>
+              <h3><a href="https://developer.nvidia.com/blog/how-to-validate-an-ai-factory-software-stack-ahead-of-hardware-delivery/" target="_blank" rel="noopener">How to Validate an AI Factory Software Stack Ahead of Hardware Delivery</a></h3>
+              <p class="sum">Test the GPU stack without GPU hardware using NVIDIA Mokka, then run it on the NVIDIA DSX Air simulation platform. AI factories bring together some of the most...</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">developer.nvidia.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Databricks Blog</span>
+                <span class="age">pre 4 h</span>
+              </div>
+              <h3><a href="https://www.databricks.com/blog/how-openalex-went-week-long-batches-daily-releases-databricks" target="_blank" rel="noopener">How OpenAlex went from week-long batches to daily releases on Databricks</a></h3>
+              <p class="sum">OpenAlex is a non-profit that develops a free and open catalog of the world&#x27;s research...</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">databricks.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">NVIDIA Technical Blog</span>
+                <span class="age">pre 6 h</span>
+              </div>
+              <h3><a href="https://developer.nvidia.com/blog/enable-reasoning-based-robotic-navigation-with-nvidia-alpamayo/" target="_blank" rel="noopener">Enable Reasoning-Based Robotic Navigation with NVIDIA Alpamayo</a></h3>
+              <p class="sum">As robots take on more varied tasks in complex environments, reasoning models become increasingly important for guiding their mobility using task intent and...</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">developer.nvidia.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Databricks Blog</span>
+                <span class="age">pre 6 h</span>
+              </div>
+              <h3><a href="https://www.databricks.com/blog/efficient-column-updates-add-and-update-columns-10x-faster" target="_blank" rel="noopener">Efficient column updates: add and update columns 10x faster</a></h3>
+              <p class="sum">Data scientists and researchers want to experiment with new data and models as quickly as possible. However...</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">databricks.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Databricks Blog</span>
+                <span class="age">pre 7 h</span>
+              </div>
+              <h3><a href="https://www.databricks.com/blog/one-attempt-isnt-enough-letting-coding-agents-try-again-changes-leaderboard" target="_blank" rel="noopener">One attempt isn&#x27;t enough: Letting coding agents try again changes the leaderboard</a></h3>
+              <p class="sum">Coding agents have become a massive productivity multiplier for software engineering. At Databricks...</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">databricks.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Google AI Blog</span>
+                <span class="age">pre 7 h</span>
+              </div>
+              <h3><a href="https://blog.google/innovation-and-ai/products/gemini-app/holiday-trends-tips-prompts-2026/" target="_blank" rel="noopener">3 Gemini holiday trends — and prompts to try</a></h3>
+              <p class="sum">Three angled card overlays side-by-side: wrapped holiday presents under a tree on the left, a person taking a photo of cooking ingredients with a smartphone in the center, and a view of a city from an airplane window with a text prompt on…</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">blog.google</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Databricks Blog</span>
+                <span class="age">pre 7 h</span>
+              </div>
+              <h3><a href="https://www.databricks.com/blog/data-driven-approach-ai-governance" target="_blank" rel="noopener">A data-driven approach to AI governance</a></h3>
+              <p class="sum">AI is now a resource every company has to manage, much like compute or energy. The...</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">databricks.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Hugging Face Blog</span>
+                <span class="age">pre 16 h</span>
+              </div>
+              <h3><a href="https://huggingface.co/blog/qvac/visionpsy2-blog" target="_blank" rel="noopener">VisionPsy2: Pushing the Sub-1B Frontier for On-Device VLMs</a></h3>
+              
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">huggingface.co</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">Hugging Face Blog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual" target="_blank" rel="noopener">EVA-Bench Goes Multilingual: What English Scores Don&#x27;t Tell You</a></h3>
+              
+              <div class="card-foot"><span class="dom">huggingface.co</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Databricks Blog</span>
+                <span class="age">pre 23 h</span>
+              </div>
+              <h3><a href="https://www.databricks.com/blog/incremental-rewind-spark-declarative-pipelines" target="_blank" rel="noopener">Incremental rewind with Spark Declarative Pipelines</a></h3>
+              <p class="sum">In data engineering, as in life, mistakes are inevitable. They can come from a variety...</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">databricks.com</span></div>
+            </article>
+            <article class="card" data-new="true">
+              <div class="card-top">
+                <span class="src">Databricks Blog</span>
+                <span class="age">pre 23 h</span>
+              </div>
+              <h3><a href="https://www.databricks.com/blog/how-we-ship-terabyte-llm-models-50x-faster" target="_blank" rel="noopener">How we ship terabyte LLM models 50x faster</a></h3>
+              <p class="sum">Databricks Unity Gateway provides capacity for frontier LLMs such as Kimi, GLM, and...</p>
+              <div class="card-foot"><span class="new">NEW</span><span class="dom">databricks.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">NVIDIA Technical Blog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://developer.nvidia.com/blog/boost-protein-expression-and-predict-variant-effects-with-codonfm-5b/" target="_blank" rel="noopener">Boost Protein Expression and Predict Variant Effects with CodonFM 5B</a></h3>
+              <p class="sum">Different RNA sequences can encode the same protein but produce different amounts, making sequence selection a major challenge for therapeutic RNA design. The...</p>
+              <div class="card-foot"><span class="dom">developer.nvidia.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">NVIDIA Technical Blog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://developer.nvidia.com/blog/post-training-nvidia-nemotron-to-increase-accuracy-in-your-scientific-domain/" target="_blank" rel="noopener">Post-Training NVIDIA Nemotron to Increase Accuracy in Your Scientific Domain</a></h3>
+              <p class="sum">Agentic AI is reshaping scientific research and innovation. Researchers communicate complex scientific hypotheses in natural language and let autonomous agents...</p>
+              <div class="card-foot"><span class="dom">developer.nvidia.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">Databricks Blog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://www.databricks.com/blog/scaling-oncology-data-extraction-databricks" target="_blank" rel="noopener">Scaling oncology data extraction with Databricks</a></h3>
+              <p class="sum">In early 2025, Flatiron Health bet the future of its flagship Panoramic research...</p>
+              <div class="card-foot"><span class="dom">databricks.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">NVIDIA Technical Blog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://developer.nvidia.com/blog/run-low-latency-quantum-workloads-on-nvidia-groq-3-lpx/" target="_blank" rel="noopener">Run Low-Latency Quantum Workloads on NVIDIA Groq 3 LPX</a></h3>
+              <p class="sum">Designed for low-latency AI inference, the language processing units (LPUs) within NVIDIA Groq 3 LPX offer a new approach to quantum error correction decoding....</p>
+              <div class="card-foot"><span class="dom">developer.nvidia.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">Hugging Face Blog</span>
+                <span class="age">pre 1 d</span>
+              </div>
+              <h3><a href="https://huggingface.co/blog/voice-code-bench" target="_blank" rel="noopener">Voice Code Bench joins the Open ASR Leaderboard</a></h3>
+              
+              <div class="card-foot"><span class="dom">huggingface.co</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">Hugging Face Blog</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra" target="_blank" rel="noopener">Harness Engineering Through Configuration: What VAKRA Taught CUGA</a></h3>
+              
+              <div class="card-foot"><span class="dom">huggingface.co</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">Databricks Blog</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://www.databricks.com/blog/cellcentric-gets-more-teams-building-dashboards-databricks-aibi" target="_blank" rel="noopener">cellcentric gets more teams building dashboards with Databricks AI/BI</a></h3>
+              <p class="sum">cellcentric develops, manufactures and sells hydrogen fuel cell systems for heavy-duty,...</p>
+              <div class="card-foot"><span class="dom">databricks.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">NVIDIA Technical Blog</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://developer.nvidia.com/blog/reduce-decision-model-latency-for-agent-security-with-nvidia-groq-3-lpx/" target="_blank" rel="noopener">Reduce Decision-Model Latency for Agent Security with NVIDIA Groq 3 LPX</a></h3>
+              <p class="sum">Agentic AI is now doing real work across business functions, from coding agents that have transformed software engineering to agents that conduct deep research,...</p>
+              <div class="card-foot"><span class="dom">developer.nvidia.com</span></div>
+            </article>
+            <article class="card" data-new="false">
+              <div class="card-top">
+                <span class="src">NVIDIA Technical Blog</span>
+                <span class="age">pre 2 d</span>
+              </div>
+              <h3><a href="https://developer.nvidia.com/blog/nvidia-space-computing-platform-expands-computing-in-orbit-and-accelerates-geospatial-agents/" target="_blank" rel="noopener">NVIDIA Space Computing Platform Expands Computing in Orbit and Accelerates Geospatial Agents</a></h3>
+              <p class="sum">Full-stack platform expands AI computing capacity beyond Earth and accelerates satellite-to-insight workflows that help protect our planet. The global space...</p>
+              <div class="card-foot"><span class="dom">developer.nvidia.com</span></div>
+            </article></div>
+        </section>
+</main>
+<footer>
+  <span>⟳ Automatski ažurirano svaki sat · poslednji build: <b>2026-12-03 21:13 UTC</b></span>
+  <span>AllOps Radar · 2026 · generisano iz feeds.yaml</span>
+</footer>
+<script>
+  function toggleTheme() {
+    const h = document.documentElement;
+    const next = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    h.setAttribute('data-theme', next);
+    try { localStorage.setItem('allops-theme', next); } catch(e) {}
+  }
+  (function() {
+    try {
+      const saved = localStorage.getItem('allops-theme');
+      if (saved) document.documentElement.setAttribute('data-theme', saved);
+    } catch(e) {}
+  })();
+  function filterNew() {
+    const on = document.getElementById('onlyNew').checked;
+    document.querySelectorAll('.card').forEach(c => {
+      c.style.display = (on && c.dataset.new !== 'true') ? 'none' : '';
+    });
+  }
+</script>
+</body>
+</html>
