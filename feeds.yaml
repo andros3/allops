@@ -41,6 +41,12 @@ categories:
       - name: "AWS DevOps Blog"
         url: "https://aws.amazon.com/blogs/devops/feed/"
         weight: 2
+      - name: "AWS What's New (novi servisi)"
+        url: "https://aws.amazon.com/about-aws/whats-new/recent/feed/"
+        weight: 3
+      - name: "AWS News Blog"
+        url: "https://aws.amazon.com/blogs/aws/feed/"
+        weight: 3
       - name: "Cloudflare Blog"
         url: "https://blog.cloudflare.com/rss/"
         weight: 2
